@@ -1,6 +1,6 @@
 import {clearDebris,fling,settle,debrisCount} from './bruch.js';
 import * as T from 'three';
-import {PI,TAU,sin,cos,abs,min,max,sqrt,pow,floor,round,exp,atan2,hypot,clamp,mix,smooth,damp,wrap,vec,scene,camera,renderer,state,random,run,finish,stats,$,setText,axes,held,flash,impact,moment,view,sound,ambience,load,store,meter} from './engine.js';
+import {PI,TAU,sin,cos,abs,min,max,sqrt,pow,floor,round,exp,atan2,hypot,clamp,mix,smooth,damp,wrap,vec,scene,camera,renderer,state,random,run,guide,finish,stats,$,setText,axes,held,flash,impact,moment,view,sound,ambience,load,store,meter} from './engine.js';
 import {group,mesh,mat,loft,unlit,instances,grid,paint,clouds,world,motes,glow,shade,box,rod,disc,label,bake,orb,torus,tube} from './art.js';
 import {person} from './people.js';
 import {roadMap} from './street.js';
@@ -190,11 +190,11 @@ function makeSection(index,street,sand){
 
 function setup(){
   stats(['points','Punkte'],['dist','Strecke'],['factor','Faktor']);
-  light=world({top:'#1476d4',horizon:'#b2e8ff',sun:[36,72,-17],light:'#fff4cf',ground:'#846752',hemi:1.57,reflect:.51,density:.0062,shadow:31,map:1536,exposure:1.04});
+  light=world({top:'#0657b7',horizon:'#8addf9',sun:[43,57,-29],light:'#ffefc0',ground:'#a38573',hemi:1.68,reflect:.65,density:.0073,fog:'#a8d7dc',shadow:32,map:1536,exposure:1.03});
   for(let i=0;i<7;i++)clouds(scene,i*74-174,34+r(-6,27),-176,r(105,187),r(66,113),103+i);
   const road=roadMap({wet:false,lines:true,double:true,color:'#626369',stripe:'#ffda66'}),dune=grainMap();
   dune.repeat.set(3.1,3.8);
-  const m=mat(0xe4e4e6,{map:road,bumpMap:road,bumpScale:.011}),sand=mat(0xffdb94,{map:dune,bumpMap:dune,bumpScale:.043});
+  const m=mat(0xc8d1df,{map:road,bumpMap:road,bumpScale:.021,roughness:.68}),sand=mat(0xffca80,{map:dune,bumpMap:dune,bumpScale:.061,roughness:.94});
   for(let i=0;i<8;i++)makeSection(i,m,sand);
   water=shallows(scene,coast,-.051,-343,320,425);
   car=sport(scene);
@@ -343,11 +343,17 @@ function draw(dt,t){
     p.setXYZ(i,x+(i%2?1:-1)*(.84+sandSeed[a+1]*u*2),.05+u*sandSeed[a+2]*.94,1.8+u*5);
   });
   const title=state.phase==='intro'&&camera.aspect>1;
-  const aim=vec(x+v*.14+(title?-1.5:0),1.01,-4.65);
-  const at=vec(x+(title?3.1:0)+yaw*1.12,1.93+beach*.214+ending,6.25+(camera.aspect<1?1.66:0));
-  view(at,aim,55+speed*.56+drift*3.4,dt,7,-v*.004);
+  const aim=vec(x+v*.29+(title?-1.5:0),1.01,-5.7);
+  const at=vec(x+(title?3.1:0)+yaw*.76,2.04+beach*.25+ending+abs(yaw)*.49,6.25+(camera.aspect<1?1.66:0));
+  view(at,aim,55+speed*.56+drift*3.4,dt,8.5,-v*.0027);
   setText('#points',score.toLocaleString('de-DE'));setText('#dist',floor(d)+' m');setText('#factor',drift?'×2':'×1');
   $('#factor').style.color=drift?'#fff057':'';
+  const shore=coast+.34-x;
+  if(ending)guide('');
+  else if(shore<max(7,v*1.33))guide('Links halten · Wasser in '+Math.ceil(shore)+' m',-PI/2,true);
+  else if(drift)guide('Drift · Doppelte Punkte');
+  else if(beach>.35)guide('Sand · '+Math.ceil(shore)+' m bis zum Meer');
+  else guide('');
 }
 import {race} from './rennen.js';
 const duo=race({

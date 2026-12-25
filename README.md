@@ -28,7 +28,19 @@ Den Link privat behandeln. Er öffnet den freien Platz. Für den Verbindungsaufb
 
 Bestleistung und Ton bleiben lokal im Browser.
 
-## Bildvergleich
+## Fahrhinweise und Kameraführung
+
+Im Drift zeigt die Kamera mehr von der Ausfahrt. Die Anzeige nennt den Untergrund und die doppelte Wertung. Bei einer schnellen Bewegung zum Meer kommt die Warnung früher.
+
+Bei reduzierter Bewegung in den Systemeinstellungen bleibt der Horizont waagerecht. Die Einstellung wird beim Laden gelesen. [Fahrvergleich und Prüfung](docs/RENNTEST.md)
+
+| Vorher | Jetzt |
+| --- | --- |
+| ![Rotlauf, frühere Fahrt](bilder/fahrt-alt.jpg) | ![Rotlauf, optimierte Fahrt](bilder/fahrt-neu.jpg) |
+
+80 m am Marktstand mit 356 Driftpunkten, jeweils bei Spielschritt 219.
+
+## Erster Bildvergleich
 
 Der Wagen ist vom Asphalt in den Markt gerutscht. Schirm und Obst fliegen über die Motorhaube und der erste Drift bringt 356 Punkte. Beide Aufnahmen zeigen denselben Spielschritt 219 bei gleicher Eingabe und 1152 × 648 Pixeln.
 

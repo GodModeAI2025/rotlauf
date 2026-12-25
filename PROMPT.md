@@ -75,3 +75,11 @@ Prüfe vor eigener Physik, Gelände, Navigation oder Effekten geeignete Biblioth
 Der gemessene Durchgang endet nach 196 Metern mit 809 Punkten. Der erste Stand bringt 178 Punkte ohne Drift und 356 im Drift. Ein zusätzlicher Test fährt ohne Unterbrechung über 500 Meter. Der Wagen ist vom Asphalt in den Markt gerutscht. Schirm und Obst fliegen über die Motorhaube und der erste Drift bringt 356 Punkte. Prüfe den Vergleich bei identischer Eingabefolge. Miss die Bildrate mit laufender Uhr. Prüfe Start und Steuerung bei 320 Pixeln Breite, Hoch- und Querformat. Spiele zu zweit bis zur Wertung, trenne den Datenkanal und prüfe Wiederaufnahme und Revanche. Protokolliere, was wirklich auf Geräten und was in Browserprozessen geprüft wurde.
 
 Die Fahrbahn wiederholt sich nach 432 Metern. Die Schäden sind optisch. Palmen dienen als Kulisse, Autos prallen ab. Jolt prüft Trümmer untereinander und gegen den Boden. Es gibt keine Rückwirkung auf die Lenkung.
+
+## Auftrag für die Überarbeitung nach Passregen
+
+Übertrage die Erkenntnisse zur vorausschauenden Kamera, lesbaren Fahrhinweisen und ruckelfreien Bedienung auf Rotlauf. Die Fahrregeln, Strecken, Tasten, Geschwindigkeiten, Bestleistungen und das Online-Duell bleiben erhalten. Die Hilfe darf keine Eingabe übernehmen.
+
+Am Strand entscheidet die seitliche Geschwindigkeit, wie viel Zeit zum Gegenlenken bleibt. Den Abstand bis zur Wasserkante quer zur Straße angeben. Die Reifenspuren sollen die Richtung auch bei einer weit ausbrechenden Hinterachse zeigen.
+
+Pflege die [Technikentscheidung](docs/ARCHITEKTUR.md) und den [neuen Bildvergleich](docs/RENNTEST.md). Halte denselben Moment vor und nach den Änderungen fest. Prüfe mit mindestens zwei getrennten Browserprofilen und teste mehrere Bildschirmgrößen sowie reduzierte Bewegung. Die Messung der Bildrate braucht eine echte Uhr.

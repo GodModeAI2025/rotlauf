@@ -65,8 +65,8 @@ export function sedan(parent,color=0x284569,cab=false){
 
 export function sport(parent){
   const rig=group(parent),body=group(rig),accents=group(body);
-  const red=mat(0xfa2420,{roughness:.27,metalness:.28}),black=mat(0x171625,{roughness:.49}),
-    pane=mat(0x182535,{roughness:.16,metalness:.42}),hot=unlit(0xff3519,{toneMapped:false}),steel=mat(0xcecdd2,{metalness:.56,roughness:.28});
+  const red=mat(0xeb161b,{roughness:.225,metalness:.32}),black=mat(0x171625,{roughness:.49}),
+    pane=mat(0x26415d,{roughness:.13,metalness:.53}),hot=unlit(0xff3519,{toneMapped:false}),steel=mat(0xcecdd2,{metalness:.56,roughness:.28});
   // Die Konturen folgen der Silhouette von Heck, hinterem Radlauf, Dach und Motorhaube.
   const stations=[
     [2.26,.84,.83,.68,.39],[2.19,1.005,.92,.79,.32],[2,1.057,.94,.87,.29],
