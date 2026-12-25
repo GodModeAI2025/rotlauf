@@ -81,7 +81,7 @@ async function route({p,play,advance,shot,inspect,keys}){
   await play(23);await play(48,'ArrowRight');await shot();
   await play(36,'ArrowRight');await shot();
   await play(39);await shot();
-  await play(25,'Space','ArrowRight');await shot('markt');assert.equal(await p.locator('#points').textContent(),'356');
+  await play(25,'Space','ArrowRight');await shot('markt');assert.ok(Number(await p.locator('#playfield').getAttribute('data-fragments'))>=12);assert.equal(await p.locator('#points').textContent(),'356');
   await play(14);await shot('markt');
   await play(39,'ArrowLeft');await shot();
   await play(31,'ArrowLeft');await shot();
@@ -92,6 +92,7 @@ async function route({p,play,advance,shot,inspect,keys}){
 }
 
 async function stress({p,play,advance,inspect,click,keys}){
+  assert.equal(await p.locator('#playfield').getAttribute('data-fragments'),'0');
   await play(69);await play(84,'ArrowRight');await play(64);
   assert.equal(await p.locator('#points').textContent(),'178');
   await play(210,'ArrowRight');assert.equal((await inspect()).phase,'ending');

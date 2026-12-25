@@ -6,12 +6,25 @@ Der rote Wagen beschleunigt von allein. Du lenkst zwischen den Läden und dem St
 
 ## Start und Steuerung
 
-„Gas geben“ anklicken oder die Eingabetaste drücken. Für das Spiel genügen die Datei `index.html` und ein Browser mit WebGL 2. Beim Öffnen lädt der Browser Three.js 0.180.0 von jsDelivr. Modelle, Texturen und Ton entstehen im Browser.
+„Gas geben“ anklicken oder die Eingabetaste drücken. Für das Spiel genügen die Datei `index.html` und ein Browser mit WebGL 2. Three.js 0.180.0 ist eingebettet. Alleine kannst du auch ohne Netz spielen. Modelle, Texturen und Ton entstehen im Browser.
 
 - Links und rechts oder A und D lenken. Leertaste oder Unten beim Einlenken halten, um die Hinterräder rutschen zu lassen.
 - Mit gedrückter Maus lenken. Für einen Drift schräg nach unten ziehen. Auf dem Handy links steuern und rechts die Handbremse halten.
 - Der erste Markt steht rechts im Sand. Ein abgerissener Wasserhahn spritzt nach oben. Fußgänger springen aus der Bahn.
-- Mit P oder Escape pausieren oder weiterspielen. Der Lautsprecher schaltet den Ton um.
+- Im Einzelspiel mit P oder Escape pausieren oder weiterspielen.
+- Der Lautsprecher schaltet den Ton um.
+
+## Online zu zweit
+
+Der höhere Punktestand aus Treffern und Driftboni gewinnt.
+
+1. Auf der Startseite „Online zu zweit“ wählen. „Raum erstellen“ anklicken und den Link an eine Person schicken. Den Tab geöffnet lassen.
+2. Link auf dem zweiten Gerät öffnen und „Beitreten“ wählen. Sobald beide da sind, startet die erste Person die Runde.
+3. Die Online-Anzeige öffnet die gemeinsame Pause. Nach einer kurzen Unterbrechung auf „Fortsetzen“ drücken. Für eine Revanche stimmen beide zu.
+
+Die Leitung startet und pausiert die Runde. Beide Browser führen einen eigenen Lauf nach denselben Regeln aus. Der geglättete türkisfarbene Schatten zeigt den empfangenen Standort in der Nähe. Er hat keinen Einfluss auf Kollisionen oder Punkte. Die Wertung beruht auf gegenseitigem Vertrauen.
+
+Den Link privat behandeln. Er öffnet den freien Platz. Für den Verbindungsaufbau werden PeerJS Cloud und Google STUN verwendet. Beim direkten Spielen kann die andere Person deine IP-Adresse sehen. Bei gesperrten Verbindungen hilft gegebenenfalls ein eigener TURN-Server. Einstellungen dafür bleiben im Tab. Wird der Tab mit dem Spielstand geschlossen, ist die Runde beendet. [Technik und Datenschutz](docs/ARCHITEKTUR.md)
 
 Bestleistung und Ton bleiben lokal im Browser.
 
@@ -56,10 +69,28 @@ Der Wagen ist vom Asphalt in den Markt gerutscht. Schirm und Obst fliegen über 
 Der gemessene Durchgang endet nach 196 Metern mit 809 Punkten. Der erste Stand bringt 178 Punkte ohne Drift und 356 im Drift. Ein zusätzlicher Test fährt ohne Unterbrechung über 500 Meter. Für die erste Sichtung, die drei Verbesserungsrunden und die Schlusskontrolle entstanden je zwölf Bilder in Chrome, davon jeweils mindestens zwei im beschriebenen Moment. Die Bildfolge lässt sich mit Node.js, Playwright und installiertem Google Chrome erneut erzeugen. Der Test steuert den Animationstakt und verwendet die Eingaben des Spiels.
 
 ```sh
-npm install --no-save --package-lock=false playwright
-node test.cjs /tmp/rotlauf-bilder
+npm ci --ignore-scripts
+node test.cjs rotlauf-bilder
 ```
 
-Bei normalem Browser-Takt ergab die kurze Messung in Chrome auf einem Mac mit M5 Max 60 Bilder pro Sekunde bei 1440 × 810 Renderpixeln. 95 Prozent der Zeitabstände lagen bei höchstens 16,8 ms. Die Leistung auf anderen Geräten kann abweichen. Schmale Bildschirme und Touch wurden in Chrome emuliert. Die Küste besteht aus wiederverwendeten Abschnitten. Teile bekommen je nach Gewicht unterschiedliche Flugbahnen und springen unterschiedlich stark zurück.
+Bei normalem Browser-Takt ergab die kurze Messung in Chrome auf einem Mac mit M5 Max 60 Bilder pro Sekunde bei 1440 × 810 Renderpixeln. 95 Prozent der Zeitabstände lagen bei höchstens 16,7 ms. Die Leistung auf anderen Geräten kann abweichen. Schmale Bildschirme und Touch wurden in Chrome emuliert. Die Küste besteht aus wiederverwendeten Abschnitten. Teile bekommen je nach Gewicht unterschiedliche Flugbahnen und springen unterschiedlich stark zurück.
 
-Die Fahrbahn wiederholt sich nach 432 Metern. Die Schäden sind optisch. Palmen dienen als Kulisse, Autos prallen ab und die Flugbahnen einzelner Trümmer werden nur gegen den Boden geprüft.
+Die Fahrbahn wiederholt sich nach 432 Metern. Die Schäden sind optisch. Palmen dienen als Kulisse, Autos prallen ab. Jolt prüft Trümmer untereinander und gegen den Boden. Es gibt keine Rückwirkung auf die Lenkung.
+
+## Nachbauen und prüfen
+
+Für die Entwicklung braucht es Node.js, npm und Google Chrome. Firefox und WebKit werden für die zusätzliche Browserprüfung über Playwright installiert.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm run check
+npm test
+npx playwright install firefox webkit
+npm run test:browser
+npm run test:online
+```
+
+Die Browserprüfung startet die Datei und eine lokale Website jeweils in Chrome, Firefox und WebKit. Sie kontrolliert in Chrome zusätzlich ausgewählte Hinweise zur Barrierefreiheit mit axe-core. Die Online-Prüfung benötigt Internet. Zwei getrennte Chrome-Prozesse öffnen einen echten Raum, unterbrechen die Verbindung und prüfen Fortsetzen, Ergebnis, Revanche und Verlassen. Das ist keine Prüfung an zwei physischen Geräten in verschiedenen Netzen.
+
+[Projektauftrag und Erkenntnisse](PROMPT.md) · [Architektur](docs/ARCHITEKTUR.md)
