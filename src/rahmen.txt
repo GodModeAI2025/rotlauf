@@ -32,7 +32,7 @@ button:disabled{opacity:.42;cursor:default}
 .secondary{border-radius:10px;padding:12px 17px;border:1px solid #fff6;color:white;background:#09162661}
 button:active,.action.pressed{transform:translateY(1px);filter:brightness(.83)}
 @media(hover:hover){.primary:hover{filter:brightness(1.09)}.tool:hover,.action:hover,.secondary:hover{background:#091626ca;border-color:var(--accent)}}
-#hud{position:absolute;left:max(var(--space),env(safe-area-inset-left));right:max(var(--space),env(safe-area-inset-right));top:var(--pad-top);text-shadow:0 2px 6px #04122183}
+#hud{position:absolute;left:max(var(--space),env(safe-area-inset-left) + 6px);right:max(var(--space),env(safe-area-inset-right));top:var(--pad-top);text-shadow:0 2px 6px #04122183}
 #hud .item{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 #hud .stats{display:flex;align-items:flex-start;gap:clamp(13px,3.8vw,60px);padding-right:104px}
 .label,.eyebrow{font-weight:760;text-transform:uppercase;letter-spacing:.13em;font-size:.73rem}
@@ -50,7 +50,7 @@ button:active,.action.pressed{transform:translateY(1px);filter:brightness(.83)}
 #stick span{display:block;width:44px;height:44px;border-radius:55px;background:#ffffff48;border:1px solid #fffc;box-shadow:0 6px 15px #10141d20}
 #panels{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;overflow:auto;background:linear-gradient(90deg,rgba(5,14,24,.76),rgba(8,18,24,.22) 46%,transparent 78%)}
 #card{width:min(630px,84vw);display:grid;gap:21px;align-content:center;justify-items:start;text-align:left;padding-block:4vh;color:white;pointer-events:auto}
-#panels.intro,#panels.ending{justify-items:start;padding-left:clamp(30px,7vw,138px);padding-right:4vw}
+#panels.intro,#panels.ending{justify-items:start;padding-left:max(clamp(30px,7vw,138px),env(safe-area-inset-left) + 6px);padding-right:4vw}
 #eyebrow{color:var(--accent);text-shadow:0 2px 10px #0a1626a1}
 #card h1{font:950 clamp(54px,7.8vw,125px)/.91 var(--display);letter-spacing:-.046em;text-transform:uppercase;text-wrap:balance;text-shadow:0 4px 32px #0002;white-space:pre-line}
 #lead{font-size:clamp(1.02rem,1.42vw,1.42rem);max-width:38ch;text-shadow:0 2px 10px #0a111f9c;line-height:1.45;text-wrap:balance;white-space:pre-line}
@@ -83,7 +83,7 @@ button:active,.action.pressed{transform:translateY(1px);filter:brightness(.83)}
 @media(max-height:520px) and (orientation:landscape){
  :root{--space:14px}#card,#panels:not(.intro):not(.ending) #card{gap:10px;padding-block:18px}#lead{font-size:1rem}
  #card h1,#panels:not(.intro) h1{font-size:clamp(36px,11vh,63px)}#aside{font-size:.85rem}
- #panels{align-content:safe center;justify-items:center}#coach{bottom:var(--space);max-width:43vw;font-size:.79rem}
+ #panels{align-content:safe center;justify-items:center}#coach{bottom:var(--pad-low);max-width:43vw;font-size:.79rem}
  #stick{width:90px;height:90px}#touch{max-width:42vw}#touch .action{min-height:46px}
  #flash{font-size:1.45rem}
 }
@@ -142,6 +142,15 @@ button:active,.action.pressed{transform:translateY(1px);filter:brightness(.83)}
  body.touch #panels:is(.controls,.paused) #slot{display:none}
  #slot dl{font-size:.87rem;gap:4px 10px}
  #slot dt{padding:2px 6px}
+}
+@media(max-height:350px) and (orientation:landscape){
+ #panels.intro #card{width:min(74vw,510px);gap:6px;padding-left:6px;padding-block:8px max(8px,env(safe-area-inset-bottom))}
+ #panels.intro #eyebrow{max-width:calc(100vw - 208px);font-size:11px;line-height:1.15;padding-block:3px}
+ #panels.intro #card h1{font-size:clamp(28px,13svh,43px)}
+ #panels.intro #lead{max-width:100%;font-size:15px;line-height:1.25}
+ #panels.intro .panel-buttons{margin-top:0}
+ #panels.intro .panel-buttons button{padding:7px 10px;min-height:44px}
+ #panels.intro #aside{max-width:100%;font-size:13px;line-height:1.25}
 }
 </style>
 </head>

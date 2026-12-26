@@ -102,6 +102,10 @@ Lichtkanten an den Scheiben und die körnige Straße trennen Wagen, Pflaster und
 
 ### Wiederholbare Prüfung
 
+Prüfe das Querformat auch mit eingeblendeter Safari-Leiste. Bei 852 × 283 Pixeln bleiben links und rechts je 59 Pixel und unten 20 Pixel für den Geräterand frei. Kontrolliere die Bildschirme in beiden Drehrichtungen.
+
+Drehe das Gerät nach dem Start. Prüfe, dass der Spielhinweis und im Duell die Anzeige für den zweiten Platz die Steuerung frei lassen.
+
 Vor dem Markt einlenken und die Handbremse kurz halten. Nach dem Lösen weiterlenken und beim nächsten Treffer auf die Punkteserie achten.
 
 Mit eingerichteter Testumgebung laufen `npm test`, `npm run test:browser`, `npm run test:online`. Für die letzte Prüfung brauchen die beiden Browser eine Netzverbindung. Die [Architektur](docs/ARCHITEKTUR.md) nennt die verwendeten Bausteine und die Grenzen der Prüfung.

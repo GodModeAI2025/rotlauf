@@ -32,8 +32,9 @@ const look=`
 #duoBadge:before{content:'';flex:none;width:8px;height:8px;background:#7ffed4;border-radius:50%}
 #duoBadge[hidden],body:has(#duo[open]) #duoBadge{display:none!important}
 @media(min-width:861px) and (hover:hover) and (pointer:fine){body:has(#duoBadge:not([hidden])) #coach{display:none!important}}
-@media(max-width:860px),(pointer:coarse){#duoBadge{font-size:11px;max-width:min(75vw,330px);bottom:calc(127px + env(safe-area-inset-bottom));padding:6px 11px}body:has(#duoBadge:not([hidden])) #coach{display:none!important}}
-@media(max-height:500px){#duo{padding:15px 19px}#duo p,#duo .duoNote{margin:5px 0}#duo .duoActions{margin:10px 0 0}#duoBadge{bottom:12px;max-width:34vw;left:42%}}
+@media(max-width:860px),(pointer:coarse){#duoBadge{font-size:11px;max-width:min(75vw,330px);bottom:calc(124px + var(--pad-low,16px));padding:6px 11px}body:has(#duoBadge:not([hidden])) #coach{display:none!important}}
+@media(max-height:500px){#duo{padding:15px 19px}#duo p,#duo .duoNote{margin:5px 0}#duo .duoActions{margin:10px 0 0}}
+@media(max-height:500px) and (orientation:landscape){#duoBadge{bottom:max(12px,env(safe-area-inset-bottom));max-width:32vw;left:42%}}
 `;
 const allowed=a=>Array.isArray(a)&&a.length<=740&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<1e10);
 export function online(cfg){

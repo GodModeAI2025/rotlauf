@@ -78,6 +78,53 @@ async function check(p,url,engine){
   console.log(slug,engine,mode,JSON.stringify(accessibility));
   return {engine,mode,version:p.context().browser().version(),accessibility};
 }
+async function touchLayout(b){
+  const p=await b.newPage({offline:true,hasTouch:true,isMobile:true,viewport:{width:1024,height:1180}});
+  try{
+    const cdp=await p.context().newCDPSession(p);
+    await p.goto(pathToFileURL(pageFile).href);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:59,right:59,bottom:20}});
+    await p.setViewportSize({width:852,height:283});
+    await p.locator('#panels .primary').waitFor();
+    assert.ok(await p.locator('#panels .primary,#panels [data-online],#aside').evaluateAll(elements=>elements.every(el=>{
+      const r=el.getBoundingClientRect();
+      return !r.width||r.left>=58&&r.right<=794&&r.top>=0&&r.bottom<=264;
+    })),'Starttasten und Hinweis müssen über dem unteren Rand liegen');
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
+    await p.setViewportSize({width:1024,height:1180});
+    await p.locator('#panels .primary').tap();
+    await p.locator('body[data-state=playing]').waitFor();
+    for(const [width,height] of [[1024,1180],[1366,937],[844,390],[568,320],[480,320],[420,440],[375,500],[320,568],[852,283]]){
+      if(width===852)await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:59,right:59,bottom:20}});
+      await p.setViewportSize({width,height});
+      const hits=await p.evaluate(async()=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const blocked=[],badge=document.querySelector('#duoBadge');
+        if(innerWidth===852){
+          // Beim Drehen wechselt der Displayausschnitt die Seite.
+          for(const el of document.querySelectorAll('#stick,#touch button,#gameTools button,#hud button,#hud .item,#mission,.road')){
+            const r=el.getBoundingClientRect();
+            if(r.width&&(r.left<58||r.right>794))blocked.push(['Rand',el.id||el.className]);
+          }
+        }
+        // Nur den Platzbedarf simulieren. Die echte Verbindung prüft online-test.cjs.
+        badge.textContent='Zu zweit · Platz 2';
+        for(const hint of [document.querySelector('#coach'),badge]){
+          badge.hidden=hint!==badge;
+          const a=hint.getBoundingClientRect();
+          for(const el of document.querySelectorAll('#stick,#touch button,#gameTools button,#hud button')){
+            const r=el.getBoundingClientRect();
+            if(Math.min(a.right,r.right)-Math.max(a.left,r.left)>1&&Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top)>1)
+              blocked.push([hint.id,el.id||el.dataset.key||el.className]);
+          }
+        }
+        badge.hidden=true;
+        return blocked;
+      });
+      assert.deepEqual(hits,[],width+' × '+height+' · '+JSON.stringify(hits));
+    }
+  }finally{await p.context().close()}
+}
 async function main(){
   const srv=http.createServer((req,res)=>res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html));
   await new Promise(resolve=>srv.listen(0,'127.0.0.1',resolve));
@@ -85,6 +132,7 @@ async function main(){
     for(const engine of (process.env.BROWSERS||'chromium,firefox,webkit').split(',')){
       const b=await engines[engine].launch({headless:true,...(engine==='chromium'?{channel:'chrome'}:{})});
       try{
+        if(engine==='chromium'&&!wood)await touchLayout(b);
         for(const addr of [pathToFileURL(pageFile).href,'http://127.0.0.1:'+srv.address().port+'/']){
           const p=await b.newPage({viewport:{width:1160,height:685}});
           try{results.checks.push(await check(p,addr,engine))}

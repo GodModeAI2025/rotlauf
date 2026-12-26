@@ -48,6 +48,8 @@ Der Wagen gibt selbst Gas. Die kurze Anleitung beginnt deshalb mit dem Lenken un
 
 Die Umsetzung liegt in [`src/engine.js`](../src/engine.js), [`src/spiel.js`](../src/spiel.js), [`src/rahmen.txt`](../src/rahmen.txt).
 
+Die Online-Anzeige in [duo.js](../src/duo.js) berücksichtigt die Höhe der Tastenreihen und den unteren Rand. Ein kurzes Hochformat behält die Anordnung für Hochformat. Der [Browsertest](../browser-test.cjs) prüft in neun Touchgrößen, ob die Hilfe oder die Online-Anzeige Eingaben überdeckt. Der Test blendet dafür eine Beispielanzeige ein. Die Verbindung wird gesondert geprüft. Die Spielfläche reicht bis an den Rand. Die Bedienelemente beachten die vom Browser gemeldeten Schutzabstände. Die Prüfung umfasst 852 × 283 Pixel mit seitlich je 59 Pixeln und unten 20 Pixeln Rand.
+
 Die Browserprüfung lief mit zwei getrennten Chrome-Prozessen auf demselben Mac. Sie deckt Einladung, Runde, Unterbrechung, Wiederbeitritt und Revanche ab. Ein zweites physisches Gerät war dabei nicht beteiligt.
 
 Bei laufender Uhr in Chrome auf einem Mac mit M5 Max ergaben sich bei 1.280 × 720 Pixeln 60,3 Bilder pro Sekunde vor und 60,3 nach der Änderung. Bei 844 × 390 Pixeln mit emulierter Berührung und doppelter Pixeldichte waren es 60,2 und 60,1. Gezählt wurden über jeweils 3,1 Sekunden Browserbilder mit WebGL-Zeichnung. Das ist eine kurze Messung auf diesem Mac.
