@@ -39,3 +39,19 @@ Die Anzeige liest den Stand nach dem simulierten Schritt und wirkt weder auf die
 ## Grenzen der Prüfung
 
 Die Küste besteht aus wiederverwendeten Abschnitten. Teile bekommen je nach Gewicht unterschiedliche Flugbahnen und springen unterschiedlich stark zurück. Die Fahrbahn wiederholt sich nach 432 Metern. Die Schäden sind optisch. Palmen dienen als Kulisse, Autos prallen ab. Jolt prüft Trümmer untereinander und gegen den Boden. Es gibt keine Rückwirkung auf die Lenkung. Die Bildfolge im [Spielbericht](../README.md) nutzt eine vorgegebene Uhr. Für Leistungswerte zählt der echte Browser-Takt. Das Online-Protokoll dient privaten Runden. Es gibt keine unabhängige Prüfung der Ergebnisse durch einen Turnierserver.
+
+## Grafik und Steuerung · 26. Dezember 2026
+
+Three.js rendert die Szene. Die Spielschleife trennt Halten und Loslassen nach Eingabequelle. Nach der Pause ruht die Zeichenschleife. Eine Größenänderung zeichnet das stehende Bild einmal neu. Die Hilfe liegt im HTML und funktioniert ohne ein weiteres Grafikmodul.
+
+Der Wagen gibt selbst Gas. Die kurze Anleitung beginnt deshalb mit dem Lenken und nennt die zusätzliche Handbremse für den Drift.
+
+Die Umsetzung liegt in [`src/engine.js`](../src/engine.js), [`src/spiel.js`](../src/spiel.js), [`src/rahmen.txt`](../src/rahmen.txt).
+
+Die Browserprüfung lief mit zwei getrennten Chrome-Prozessen auf demselben Mac. Sie deckt Einladung, Runde, Unterbrechung, Wiederbeitritt und Revanche ab. Ein zweites physisches Gerät war dabei nicht beteiligt.
+
+Bei laufender Uhr in Chrome auf einem Mac mit M5 Max ergaben sich bei 1.280 × 720 Pixeln 60,3 Bilder pro Sekunde vor und 60,3 nach der Änderung. Bei 844 × 390 Pixeln mit emulierter Berührung und doppelter Pixeldichte waren es 60,2 und 60,1. Gezählt wurden über jeweils 3,1 Sekunden Browserbilder mit WebGL-Zeichnung. Das ist eine kurze Messung auf diesem Mac.
+
+Die [Vergleichsbilder und die Prüfschritte](../PROMPT.md#bildvergleich) gehören zur Dokumentation. Das Spiel lädt das GIF nie. Die Tests öffneten die HTML-Datei lokal und über HTTP in Chromium, Firefox und WebKit. Die schmale Ansicht ist eine Simulation.
+
+Die Hinweise aus [Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) und [GameDev Skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) wurden für die Reihenfolge der Prüfung genutzt. Erst eine Spielaktion ausführen, dann Eingabe und Rückmeldung getrennt beurteilen. Die vorhandenen Browserprüfungen übernehmen die Wiederholung. Dafür braucht die Spielseite keinen zusätzlichen Dienst.

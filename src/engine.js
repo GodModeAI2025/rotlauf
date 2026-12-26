@@ -182,7 +182,7 @@ function actions(list){
     b.setAttribute('aria-label',name);b.textContent=name;
     if(hint){const k=document.createElement('kbd');k.textContent=hint;b.prepend(k)}
     b.onpointerdown=e=>{
-      if(state.phase!=='playing')return;
+      if(state.phase!=='playing'||e.button!==0||net.hold||net.ended)return;
       e.preventDefault();e.stopPropagation();
       b.setPointerCapture(e.pointerId);press(key,e.pointerId);
     };
@@ -198,13 +198,14 @@ function coords(e){
   pointer.x=x;pointer.y=y;pointer.moved=true;
 }
 function stick(e){
-  const x=(e.clientX-anchor.x)/48,y=(anchor.y-e.clientY)/48,m=max(1,hypot(x,y));
-  pad.x=x/m;pad.y=y/m;
+  const x=e.clientX-anchor.x,y=anchor.y-e.clientY,r=hypot(x,y);
+  const gain=r>4?min(1,(r-4)/44)/r:0;
+  pad.x=x*gain;pad.y=y*gain;
   $('#stick span').style.transform='translate('+pad.x*33+'px,'+(-pad.y*33)+'px)';
 }
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{
-  if(state.phase!=='playing')return;
+  if(state.phase!=='playing'||e.button!==0||net.hold||net.ended)return;
   const touch=e.pointerType!=='mouse';
   if(touch){state.touch=true;document.body.classList.add('touch')}
   canvas.setPointerCapture(e.pointerId);
@@ -245,10 +246,11 @@ function pointerUp(e){
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,pointerUp);
 let game,menuActions=[],noticeTime=0;
 function panel(mode){
-  parked=false;
+  wake();
   state.phase=document.body.dataset.state=mode;
   const live=mode==='playing';
   $('#panels').hidden=live;$('#panels').className=mode;
+  $('#controls').hidden=mode!=='intro';
   $('#pause').hidden=!live;$('#touch').hidden=!live||!game.actions?.length;
   $('#stick').hidden=!live||game.stick===false;
   $('#hud').hidden=!live;
@@ -274,10 +276,10 @@ export function resume(){
   panel('playing');canvas.focus({preventScroll:true});lastFrame=0;
 }
 function begin(){
-  acc=state.time=state.frame=0;freeze=shake=screenTime=momentLeft=0;
+  frames=frameSeconds=acc=state.time=state.frame=0;freeze=shake=screenTime=momentLeft=0;
   canvas.dataset.moment='';
   noticeTime=game.hintDuration??4.6;
-  setText('#coach',state.touch&&game.phone?game.phone:game.keys);
+  setText('#coach',state.touch?game.phone:game.hint);
   resume();game.reset();game.draw?.(0,0);
 }
 export function finish(won,title,text,aside=''){
@@ -294,19 +296,35 @@ export function finish(won,title,text,aside=''){
 function intro(){
   document.body.dataset.result='';canvas.dataset.moment='';
   state.frame=state.time=0;screenTime=momentLeft=freeze=shake=0;
-  menu('intro',{title:game.title,text:game.text,over:game.over,aside:game.aside,options:[[game.start||'Spielen',begin],...(game.extra||[]),...(game.duo?[['Online zu zweit',net.open]]:[])]});
+  menu('intro',{title:game.title,text:game.text,over:game.over,aside:state.touch?game.phone:game.hint,options:[[game.start||'Spielen',begin],...(game.extra||[]),...(game.duo?[['Online zu zweit',net.open]]:[])]});
   game.reset();game.draw?.(0,0);
 }
+function bindings(){
+  const list=document.createElement('dl');
+  for(const [key,action] of game.controls){
+    const k=document.createElement('dt'),label=document.createElement('dd');
+    k.textContent=key;label.textContent=action;list.append(k,label);
+  }
+  return list;
+}
+function back(){
+  intro();$('#controls').focus({preventScroll:true});
+}
+$('#controls').onclick=()=>{
+  menu('controls',{title:'Steuerung',text:state.touch?game.phone:'',node:bindings(),aside:game.aside,options:[['Zurück',back]]});
+  $('.panel-buttons button').focus({preventScroll:true});
+};
 function pause(){
   if(net.active){net.pause();return}
   if(state.phase!=='playing')return;
-  menu('paused',{title:'Pause',text:game.keys,aside:game.phone,options:[['Weiter',resume],['Neu starten',begin],['Zum Start',intro]]});
+  menu('paused',{title:'Pause',text:state.touch?game.phone:'',node:bindings(),aside:state.touch?'': 'P oder Esc zum Weiterspielen',options:[['Weiter',resume],['Neu starten',begin],['Zum Start',intro]]});
 }
 $('#pause').onclick=pause;
 window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||!game||net.getPending?.())return;
   if(e.code==='Escape'||e.code==='KeyP'){
     if(e.repeat)return;
+    if(state.phase==='controls'){back();return}
     if(state.phase==='paused')resume();else if(state.phase==='playing')pause();
     return;
   }
@@ -327,22 +345,27 @@ canvas.addEventListener('webglcontextlost',e=>{
   e.preventDefault();pause();$('#curtain').hidden=false;$('#retry').hidden=false;setText('#load','Die Grafikverbindung wurde unterbrochen. Lade die Seite neu.');
 });
 
-let lastFrame=0,acc=0,frameSeconds=0,frames=0,parked=false;
+let lastFrame=0,acc=0,frameSeconds=0,frames=0;
+// Für Menü, Pause und Ergebnis reicht ein Bild pro Änderung.
+let pending=false,quality=Infinity;
+function wake(){
+  if(!pending){pending=true;requestAnimationFrame(loop)}
+}
 function resize(){
-  parked=false;
+  wake();
   state.width=innerWidth;state.height=innerHeight;
   const density=min(devicePixelRatio||1,2);
   overlay.width=round(state.width*density);overlay.height=round(state.height*density);
   ink.setTransform(density,0,0,density,0,0);
   camera.aspect=state.width/state.height;
-  camera.updateProjectionMatrix();renderer.setPixelRatio(state.ratio);renderer.setSize(state.width,state.height,false);
+  camera.updateProjectionMatrix();
+  state.ratio=min(quality,max(.75,min(density,game.maxRatio??1.6,sqrt(2350000/(state.width*state.height)))));
+  renderer.setDrawingBufferSize(state.width,state.height,state.ratio);
   game?.resize?.();
   if(state.phase==='intro')game.draw?.(0,0);
 }
 function loop(ms){
-  // Standbilder nur beim Wechsel und nach einer Größenänderung neu zeichnen.
-  if(parked)return requestAnimationFrame(loop);
-  parked=state.phase!=='playing'&&!game.idle;
+  pending=false;
   const elapsed=lastFrame?max(0,(ms-lastFrame)/1000):1/60;
   lastFrame=ms;
   const delta=min(.1,elapsed);
@@ -376,12 +399,12 @@ function loop(ms){
       if(frameSeconds>=1.35){
         state.fps=round(frames/frameSeconds);
         if(state.fps<49&&state.ratio>.65){
-          state.ratio=max(.65,state.ratio*.83);renderer.setPixelRatio(state.ratio);
+          state.ratio=quality=max(.65,state.ratio*.83);renderer.setPixelRatio(state.ratio);
         }
         frames=frameSeconds=0;
       }
     }
-  }else if(state.phase==='intro')game.idle?.(delta,ms*.001);
+  }else if(state.phase==='intro'&&!reduced)game.idle?.(delta,ms*.001);
   ink.clearRect(0,0,state.width,state.height);
   const old=shake>.0001?camera.quaternion.clone():null;
   if(old){
@@ -392,19 +415,19 @@ function loop(ms){
   game.overlay?.(ink,state.width,state.height);
   if(net.active&&!net.hold&&!net.ended)game.duo.overlay?.(ink,state.width,state.height,net.there);
   if(old)camera.quaternion.copy(old);
-  requestAnimationFrame(loop);
+  if(state.phase==='playing'&&!net.hold&&!net.ended||state.phase==='intro'&&!reduced&&game.idle)wake();
 }
 export function run(config){
   game=config;
-  const maxRatio=game.maxRatio??1.6;
-  state.ratio=max(.75,min(devicePixelRatio||1,maxRatio,sqrt(2350000/(innerWidth*innerHeight))));
+  game.keys=game.controls.map(([k,a])=>k+'  '+a).join('   ·   ');
+  game.hint=game.controls.slice(0,3).map(([k,a])=>k+'  '+a).join('   ·   ');
   muted=!!load('muted',false);showAudio();
   if(state.touch)document.body.classList.add('touch');
   resize();addEventListener('resize',resize);
   game.setup?.();actions(game.actions||[]);
   if(game.duo)online({...game.duo,id:game.id,keys:state.touch?game.phone:game.keys,
     audio:audioReady,start:begin,freeze(){resetInput();quiet()},
-    thaw(){resetInput();lastFrame=0;canvas.focus({preventScroll:true})},
+    thaw(){resetInput();lastFrame=0;wake();canvas.focus({preventScroll:true})},
     leave(){game.duo.clear?.();intro()},
     final(won,values){
       document.body.dataset.result=won?'won':'lost';panel('ending');$('#panels').hidden=true;
@@ -412,7 +435,5 @@ export function run(config){
     }
   });
   intro();
-  if(game.render)game.render();else renderer.render(scene,camera);
   $('#curtain').hidden=true;
-  requestAnimationFrame(loop);
 }

@@ -2,6 +2,8 @@
 
 [**Spielen**](https://godmodeai2025.github.io/rotlauf/)
 
+[**Spielszene als GIF** · 3,0 s](bilder/spiel.gif) · [Vorher und nachher](PROMPT.md#bildvergleich) · [Steuerung](PROMPT.md#bedienung) · [Architektur](docs/ARCHITEKTUR.md)
+
 Der rote Wagen beschleunigt von allein. Du lenkst zwischen den Läden und dem Strand, sammelst Punkte für zerbrochene Gegenstände und versuchst möglichst weit zu kommen. Beim Driften zählen die Treffer doppelt. Die Fahrt endet im Wasser.
 
 ## Start und Steuerung

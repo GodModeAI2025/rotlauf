@@ -12,6 +12,16 @@ async function check(p,url,engine){
   p.on('pageerror',e=>errors.push(String(e).slice(0,200)));
   p.on('request',req=>{if(req.url()!==url&&!req.url().startsWith('data:'))outside.push(req.url().split('?')[0])});
   p.on('websocket',()=>outside.push('WebSocket'));
+  await p.addInitScript(()=>{
+    const next=requestAnimationFrame.bind(window);
+    let count=0;
+    window.requestAnimationFrame=fn=>{count++;return next(fn)};
+    window.isPaused=async()=>{
+      await new Promise(next);const start=count;
+      await new Promise(next);await new Promise(next);
+      return start===count;
+    };
+  });
   await p.goto(url,{waitUntil:'load',timeout:45000});
   if(errors.length)throw Error(errors.join('\n'));
   await p.locator(wood?'#problem':'#curtain').waitFor({state:'hidden',timeout:15000});
@@ -32,14 +42,31 @@ async function check(p,url,engine){
   await p.keyboard.press('Escape');
   await p.locator('#duo[open]').waitFor({state:'detached'});
   if(!wood){
+    await p.locator('#controls').click();
+    assert.ok(await p.locator('#slot dd').count()>=2);
+    assert.equal(await p.locator('body').getAttribute('data-state'),'controls');
+    if(p.audit)await p.audit('controls');
+    await p.keyboard.press('Escape');
+    await p.locator('body[data-state=intro]').waitFor();
     await p.locator('#panels .primary').click();
+    const action=p.locator('#touch [data-key]').first();
+    if(await action.count()){
+      const code=await action.getAttribute('data-key');
+      await p.keyboard.down(code);
+      assert.ok(await action.evaluate(b=>b.classList.contains('pressed')));
+      await p.keyboard.up(code);
+      assert.ok(await action.evaluate(b=>!b.classList.contains('pressed')));
+    }
     await p.keyboard.down('ArrowLeft');
     await p.waitForFunction(()=>Number(document.querySelector('#playfield').dataset.frame)>=6);
     await p.keyboard.up('ArrowLeft');await p.keyboard.press('p');
     await p.locator('body[data-state=paused]').waitFor();
+    assert.ok(await p.evaluate(()=>isPaused()),'Keine Bildschleife in der Pause');
+    const frame=await p.locator('#playfield').getAttribute('data-frame');
     if(p.audit)await p.audit('pause');
     await p.keyboard.press('Escape');
     await p.locator('body[data-state=playing]').waitFor();
+    await p.waitForFunction(f=>Number(document.querySelector('#playfield').dataset.frame)>Number(f),frame);
   }else{
     await p.locator('#world').focus();await p.keyboard.press('Space');
     await p.locator('#world[data-pieces="2"]').waitFor();

@@ -83,3 +83,33 @@ Die Fahrbahn wiederholt sich nach 432 Metern. Die Schäden sind optisch. Palmen 
 Am Strand entscheidet die seitliche Geschwindigkeit, wie viel Zeit zum Gegenlenken bleibt. Den Abstand bis zur Wasserkante quer zur Straße angeben. Die Reifenspuren sollen die Richtung auch bei einer weit ausbrechenden Hinterachse zeigen.
 
 Pflege die [Technikentscheidung](docs/ARCHITEKTUR.md) und den [neuen Bildvergleich](docs/RENNTEST.md). Halte denselben Moment vor und nach den Änderungen fest. Prüfe mit mindestens zwei getrennten Browserprofilen und teste mehrere Bildschirmgrößen sowie reduzierte Bewegung. Die Messung der Bildrate braucht eine echte Uhr.
+
+## Grafik und Steuerung · 26. Dezember 2026
+
+Steuere den roten Wagen über den Markt am Strand. Verbinde die Treffer zu einer Serie und nutze die Handbremse in engen Kurven. Erhalte Regeln, Spielstände und vorhandene Spielarten. Nutze die bestehende Darstellung und Eingabesteuerung. Zeige die nächste Aktion vor dem Auslösen und gib nach der Eingabe eine sichtbare Rückmeldung. Bewahre das Solospiel ohne Netz und den zweiten Platz per Einladungslink.
+
+### Bedienung
+
+← → – Lenken · Leertaste halten – Beim Lenken driften · Maus ziehen – Lenken, schräg nach unten driften
+
+Links lenken. Zum Driften dabei rechts „Handbremse“ halten.
+
+### Was sich im Spiel gezeigt hat
+
+Der Wagen gibt selbst Gas. Die kurze Anleitung beginnt deshalb mit dem Lenken und nennt die zusätzliche Handbremse für den Drift.
+
+Lichtkanten an den Scheiben und die körnige Straße trennen Wagen, Pflaster und hellen Sand. Die Ferne bleibt länger sichtbar.
+
+### Wiederholbare Prüfung
+
+Vor dem Markt einlenken und die Handbremse kurz halten. Nach dem Lösen weiterlenken und beim nächsten Treffer auf die Punkteserie achten.
+
+Mit eingerichteter Testumgebung laufen `npm test`, `npm run test:browser`, `npm run test:online`. Für die letzte Prüfung brauchen die beiden Browser eine Netzverbindung. Die [Architektur](docs/ARCHITEKTUR.md) nennt die verwendeten Bausteine und die Grenzen der Prüfung.
+
+### Bildvergleich
+
+Bild 7 von 12, Spielschritt 233 im selben Ablauf. [Spielszene als GIF ansehen](bilder/spiel.gif).
+
+| Vorher | Nachher |
+| --- | --- |
+| ![Rotlauf vor der Änderung](bilder/steuerung-vorher.jpg) | ![Rotlauf nach der Änderung](bilder/steuerung-nachher.jpg) |

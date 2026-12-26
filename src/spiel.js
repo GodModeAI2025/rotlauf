@@ -124,7 +124,7 @@ function prop(section,kind,x,at,k=0){
 function building(parent,x,at,k){
   const g=group(parent,x,0,-at),h=7+r(0,7.7);
   g.rotation.y=PI/2;
-  const plaster=mat(paintwork[k%6]),glass=mat(0x24526a,{metalness:.27,roughness:.19});
+  const plaster=mat(paintwork[k%6]),glass=mat(0x215474,{metalness:.42,roughness:.13});
   box(g,plaster,17.92,h,13,0,h*.5,-6.5);box(g,white,18.1,.42,13.43,0,h,-6.5);
   for(let floor=4.8;floor<h-.68;floor+=2.76)for(let j=-2;j<=2;j++){
     box(g,white,2.07,1.94,.158,j*3.23,floor,.05);
@@ -190,11 +190,11 @@ function makeSection(index,street,sand){
 
 function setup(){
   stats(['points','Punkte'],['dist','Strecke'],['factor','Faktor']);
-  light=world({top:'#0657b7',horizon:'#8addf9',sun:[43,57,-29],light:'#ffefc0',ground:'#a38573',hemi:1.68,reflect:.65,density:.0073,fog:'#a8d7dc',shadow:32,map:1536,exposure:1.03});
+  light=world({top:'#0657b7',horizon:'#8addf9',sun:[43,57,-29],light:'#ffefc0',ground:'#a38573',hemi:1.46,reflect:.71,density:.0064,fog:'#a8d7dc',shadow:32,map:1536,exposure:1.03});
   for(let i=0;i<7;i++)clouds(scene,i*74-174,34+r(-6,27),-176,r(105,187),r(66,113),103+i);
   const road=roadMap({wet:false,lines:true,double:true,color:'#626369',stripe:'#ffda66'}),dune=grainMap();
   dune.repeat.set(3.1,3.8);
-  const m=mat(0xc8d1df,{map:road,bumpMap:road,bumpScale:.021,roughness:.68}),sand=mat(0xffca80,{map:dune,bumpMap:dune,bumpScale:.061,roughness:.94});
+  const m=mat(0xc8d1df,{map:road,bumpMap:road,bumpScale:.053,roughness:.57}),sand=mat(0xffca80,{map:dune,bumpMap:dune,bumpScale:.061,roughness:.94});
   for(let i=0;i<8;i++)makeSection(i,m,sand);
   water=shallows(scene,coast,-.051,-343,320,425);
   car=sport(scene);
@@ -367,6 +367,6 @@ const duo=race({
 run({duo,id:'rotlauf',title:'Rotlauf',over:'Playa Cobre    /    12 Uhr mittags',start:'Gas geben',
   text:'Keine Bremse. Lege am Strand eine möglichst lange Spur hin. Beim Driften zählt jeder Treffer doppelt.',
   aside:'Weiche dem Meer aus. Die Runde endet im Wasser.',
-  keys:'← →   Lenken     Leertaste + Lenken   Driften\nMit gedrückter Maus lenken, zum Driften schräg nach unten ziehen.',
-  phone:'Links steuern, rechts die Handbremse halten, um zu driften.',
+  controls:[['← →','Lenken'],['Leertaste halten','Beim Lenken driften'],['Maus ziehen','Lenken, schräg nach unten driften']],
+  phone:'Links lenken. Zum Driften dabei rechts „Handbremse“ halten.',
   actions:[['Space','Handbremse','␣']],mouseAxis:true,hintDuration:3.1,loss:'Im Meer gelandet',motor:'sawtooth',setup,reset,tick,draw});
